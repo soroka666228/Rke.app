@@ -23,12 +23,12 @@ def main(page: ft.Page):
     page.padding = 16
     page.scroll = ft.ScrollMode.AUTO
 
-    saved_group = (open(os.path.expanduser("~/rke_grp.txt")).read().strip() if os.path.exists(os.path.expanduser("~/rke_grp.txt")) else None) or "ССА-120"
+    saved_group = (open("rke_grp.txt").read().strip() if os.path.exists("rke_grp.txt") else None) or "ССА-120"
     state = {"mode": "smart", "group": saved_group, "data": None, "weather": ""}
 
     group_input = ft.TextField(value=saved_group, label="Группа", width=130, height=45, text_size=14, border_color="#38BDF8")
     header_txt = ft.Text("Загрузка...", size=18, weight=ft.FontWeight.BOLD, color="#F8FAFC")
-    status_badge = ft.Container(padding=ft.padding.symmetric(6, 10), border_radius=8, bgcolor="#1E293B", content=ft.Text("Проверка...", size=13, weight=ft.FontWeight.BOLD))
+    status_badge = ft.Container(padding=ft.Padding.symmetric(6, 10), border_radius=8, bgcolor="#1E293B", content=ft.Text("Проверка...", size=13, weight=ft.FontWeight.BOLD))
     timer_txt = ft.Text("", size=15, weight=ft.FontWeight.BOLD, color="#FACC15")
     progress_bar = ft.ProgressBar(value=0, color="#38BDF8", bgcolor="#1E293B", height=8, border_radius=4)
     progress_lbl = ft.Text("", size=12, color="#94A3B8")
@@ -68,7 +68,7 @@ def main(page: ft.Page):
         g = group_input.value.strip().upper()
         if g:
             state["group"] = g
-            open(os.path.expanduser("~/rke_grp.txt"), "w").write(g)
+            open("rke_grp.txt", "w").write(g)
             fetch_data()
 
     def set_mode(m):
@@ -161,7 +161,7 @@ def main(page: ft.Page):
             lessons_col.controls.append(
                 ft.Container(
                     bgcolor=card_bg,
-                    border=ft.border.all(1, border_c),
+                    border=ft.Border.all(1, border_c),
                     border_radius=12,
                     padding=12,
                     content=ft.Column(spacing=4, controls=[
@@ -191,7 +191,7 @@ def main(page: ft.Page):
     page.add(
         ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=[
             group_input,
-            ft.ElevatedButton("Сохранить", on_click=save_group, bgcolor="#0284C7", color="white"),
+            ft.Button("Сохранить", on_click=save_group, bgcolor="#0284C7", color="white"),
             ft.IconButton(ft.Icons.REFRESH, on_click=fetch_data, icon_color="#38BDF8")
         ]),
         ft.Row(spacing=8, controls=[
