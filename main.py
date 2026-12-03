@@ -1,3 +1,4 @@
+import os
 import datetime, threading, time, requests
 import flet as ft
 
@@ -22,7 +23,7 @@ def main(page: ft.Page):
     page.padding = 16
     page.scroll = ft.ScrollMode.AUTO
 
-    saved_group = page.shared_preferences.get("group") or "ССА-120"
+    saved_group = (open(os.path.expanduser("~/rke_grp.txt")).read().strip() if os.path.exists(os.path.expanduser("~/rke_grp.txt")) else None) or "ССА-120"
     state = {"mode": "smart", "group": saved_group, "data": None, "weather": ""}
 
     group_input = ft.TextField(value=saved_group, label="Группа", width=130, height=45, text_size=14, border_color="#38BDF8")
@@ -67,7 +68,7 @@ def main(page: ft.Page):
         g = group_input.value.strip().upper()
         if g:
             state["group"] = g
-            page.shared_preferences.set("group", g)
+            open(os.path.expanduser("~/rke_grp.txt"), "w").write(g)
             fetch_data()
 
     def set_mode(m):
