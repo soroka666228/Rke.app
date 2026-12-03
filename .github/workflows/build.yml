@@ -15,7 +15,7 @@ jobs:
       - name: Build APK
         run: |
           printf '{"name":"rke-app","version":"1.0.0"}' > package.json
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @transistorsoft/capacitor-background-fetch@6
           printf '{"appId":"ru.rke.schedule","appName":"RKE Schedule","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
           npx cap add android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
