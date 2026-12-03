@@ -16,7 +16,7 @@ def fmt_t(sec):
     h, m = divmod(m, 60)
     return f"{h}:{m:02d}:{s:02d}" if h > 0 else f"{m:02d}:{s:02d}"
 
-def main(page: ft.Page):
+async def main(page: ft.Page):
     page.title = "Расписание РКЭ"
     page.theme_mode = ft.ThemeMode.DARK
     page.bgcolor = "#0F172A"
@@ -59,7 +59,7 @@ def main(page: ft.Page):
             state["weather"] = f"🌡 Утром (08:00): {round(h[temperature_2m][i]):+d}°C (ощ. {round(h[apparent_temperature][i]):+d}°C)"
         except Exception:
             state["weather"] = ""
-        draw()
+
 
     def on_save(e):
         g = grp_field.value.strip().upper()
@@ -180,8 +180,7 @@ def main(page: ft.Page):
             if time.time() - last_f >= 300:
                 last_f = time.time()
                 await asyncio.to_thread(fetch)
-            else:
-                draw()
+            draw()
             await asyncio.sleep(1)
 
     page.add(
