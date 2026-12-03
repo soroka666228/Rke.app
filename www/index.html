@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Расписание РКЭ</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif;margin:0;padding:0}
+body{background:#0f172a;color:#f8fafc;padding:14px;padding-bottom:30px}
+.top{display:flex;gap:8px;margin-bottom:10px}
+input{flex:1;background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:10px 12px;border-radius:10px;font-size:15px;font-weight:700;text-transform:uppercase}
+button{background:#0284c7;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+button:active{opacity:.8}
+.modes{display:flex;gap:8px;margin-bottom:12px}
+.modes button{flex:1;background:#1e293b;border:1px solid #334155;color:#cbd5e1}
+.modes button.active{background:#0369a1;border-color:#38bdf8;color:#fff}
+.hdr{font-size:18px;font-weight:800;margin-bottom:8px}
+.badge{display:inline-block;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px;margin-bottom:10px}
+.ch{background:#c2410c;color:#ffedd5}.ok{background:#15803d;color:#dcfce7}.no{background:#1e293b;color:#94a3b8}
+.timer{background:#1e293b;border-left:4px solid #facc15;padding:10px 12px;border-radius:8px;color:#facc15;font-weight:800;font-size:15px;margin-bottom:10px;display:none}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:8px}
+.card.now{background:#0c4a6e;border-color:#38bdf8}
+.card.past{opacity:.5}
+.c-top{display:flex;justify-content:space-between;font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:4px}
+.c-loc{color:#94a3b8}
+.c-subj{font-size:15px;font-weight:600;line-height:1.3}
+.p-wrap{margin-top:12px}
+.p-lbl{font-size:12px;color:#94a3b8;margin-bottom:4px}
+.p-bar{height:8px;background:#1e293b;border-radius:4px;overflow:hidden}
+.p-fill{height:100%;background:#38bdf8;width:0%;transition:width .5s}
+.weather{margin-top:10px;font-size:13px;color:#cbd5e1}
+</style></head><body>
+<div class="top"><input id="grp" value="ССА-120" placeholder="Группа"><button onclick="saveGrp()">Ок</button><button onclick="loadData()">↻</button></div>
+<div class="modes"><button id="m-smart" class="active" onclick="setMode('smart')">Авто</button><button id="m-today" onclick="setMode('today')">Сегодня</button><button id="m-tom" onclick="setMode('tomorrow')">Завтра</button></div>
+<div class="hdr" id="hdr">Загрузка...</div>
+<div class="badge no" id="st">Подключение к РКЭ...</div>
+<div class="timer" id="tmr"></div>
+<div id="list"></div>
+<div class="p-wrap"><div class="p-lbl" id="plbl"></div><div class="p-bar"><div class="p-fill" id="pfill"></div></div></div>
+<div class="weather" id="wth"></div>
+<script>
+const BASE="https://"+String.fromCharCode(120,110)+"--80a3ae8b."+String.fromCharCode(120,110)+"--j1al4b."+String.fromCharCode(120,110)+"--p1ai/api/schedules/public";
+const B_MON={1:["08:00","08:55"],2:["09:00","10:35"],3:["10:50","12:25"],4:["12:45","14:20"],5:["14:30","16:05"],6:["16:15","17:50"]};
+const B_TUE={0:["08:00","08:55"],1:["09:00","10:35"],2:["10:50","12:25"],3:["12:45","14:20"],4:["14:30","16:05"],5:["16:15","17:50"]};
+const B_SAT={1:["08:00","09:35"],2:["09:45","11:20"],3:["11:30","13:05"],4:["13:15","14:50"],5:["15:00","16:00"]};
+let mode="smart", grp=localStorage.getItem("rke_grp")||"ССА-120", cache=null;
+document.getElementById("grp").value=grp;
+const toSec=s=>{const[h,m]=s.split(":").map(Number);return h*3600+m*60};
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;const p=n=>String(n).padStart(2,"0");return h>0?`${h}:${p(m)}:${p(sc)}`:`${p(m)}:${p(sc)}`};
+function getDt(){
+  const now=new Date(), d=new Date(now);
+  if(mode==="today") return d;
+  if(mode==="tomorrow"){d.setDate(d.getDate()+1);return d;}
+  if(now.getHours()>=15) d.setDate(d.getDate()+1);
+  if(d.getDay()===0) d.setDate(d.getDate()+1);
+  return d;
+}
+function saveGrp(){const v=document.getElementById("grp").value.trim().toUpperCase();if(v){grp=v;localStorage.setItem("rke_grp",v);loadData();}}
+function setMode(m){mode=m;["smart","today","tom"].forEach(k=>document.getElementById("m-"+k).classList.remove("active"));document.getElementById("m-"+(m==="tomorrow"?"tom":m)).classList.add("active");loadData();}
+async function loadData(){
+  const dt=getDt(), ds=dt.toISOString().slice(0,10);
+  try{const r=await fetch(`${BASE}?date=${ds}`);cache=await r.json();}catch(e){cache=null;}
+  try{const w=await(await fetch("https://api."+String.fromCharCode(111)+"://pen-meteo.com")).json();const idx=w.hourly.time.findIndex(t=>t.endsWith("T08:00"));if(idx>=0)document.getElementById("wth").innerText=`🌡 Утром (08:00): ${Math.round(w.hourly.temperature_2m[idx])}°C (ощ. ${Math.round(w.hourly.apparent_temperature[idx])}°C)`;}catch(e){}
+  render();
+}
+function render(){
+  const now=new Date(), dt=getDt(), isToday=dt.toDateString()===now.toDateString();
+  const nowSec=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+  const days=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"], dName=days[dt.getDay()];
+  const dd=String(dt.getDate()).padStart(2,"0")+"."+String(dt.getMonth()+1).padStart(2,"0");
+  const bells=dt.getDay()===1?B_MON:(dt.getDay()===6?B_SAT:B_TUE);
+  const hdr=document.getElementById("hdr"), st=document.getElementById("st"), list=document.getElementById("list"), tmr=document.getElementById("tmr");
+  if(!cache){hdr.innerText=`${grp} | ${dName}, ${dd}`;st.className="badge no";st.innerText="Нет связи с сайтом РКЭ";list.innerHTML="";return;}
+  hdr.innerText=`${grp} | ${dName}, ${dd} (${cache.week_type||""})`;
+  const my=(cache.schedules||[]).find(s=>s.group_name===grp);
+  if(!my){st.className="badge no";st.innerText="Расписания на эту дату пока нет";list.innerHTML="";tmr.style.display="none";return;}
+  const isCh=my.type==="changes";
+  st.className="badge "+(isCh?"ch":"ok");
+  st.innerText=isCh?"⚡ ИЗМЕНЕНИЯ":"✓ Основное расписание";
+  const lessons=(my.lessons||[]).sort((a,b)=>a.index-b.index);
+  const vb=lessons.map(l=>bells[l.index]).filter(Boolean);
+  if(vb.length){
+    const fst=toSec(vb[0][0]), len=toSec(vb[vb.length-1][1]);
+    if(!isToday||nowSec<fst){document.getElementById("pfill").style.width="0%";document.getElementById("plbl").innerText=`День: 0% (старт в ${vb[0][0]})`;}
+    else if(nowSec>=len){document.getElementById("pfill").style.width="100%";document.getElementById("plbl").innerText="День: 100% — Пары закончились!";}
+    else{const pct=Math.round(((nowSec-fst)/(len-fst))*100);document.getElementById("pfill").style.width=pct+"%";document.getElementById("plbl").innerText=`Прогресс дня: ${pct}%`;}
+  }
+  let banner="", html="";
+  lessons.forEach((l,i)=>{
+    const idx=l.index, loc=l.cabinet?`Каб. ${l.cabinet}${l.building?` (${l.building} к.)`:""}`:"";
+    let cls="card", tLbl="", extra="";
+    if(bells[idx]){
+      const[s1,s2]=bells[idx], stS=toSec(s1), enS=toSec(s2);
+      tLbl=`${s1} – ${s2}`;
+      if(isToday){
+        if(nowSec>=stS&&nowSec<enS){cls+=" now";extra=` • Ост. ${fmt(enS-nowSec)}`;}
+        else if(nowSec>=enS){cls+=" past";}
+        else if(nowSec<stS&&!banner){
+          const pe=i>0&&bells[lessons[i-1].index]?toSec(bells[lessons[i-1].index][1]):0;
+          if(pe<=nowSec) banner=`⏳ ${i===0?`До ${idx} пары`:`Перемена до ${idx} пары`}: ${fmt(stS-nowSec)}`;
+        }
+      }else if(i===0){
+        const[hh,mm]=s1.split(":").map(Number);const tgt=new Date(dt);tgt.setHours(hh,mm,0,0);
+        banner=`⏳ До ${idx} пары: ${fmt((tgt-now)/1000)}`;
+      }
+    }
+    html+=`<div class="${cls}"><div class="c-top"><span>${idx} пара • ${tLbl}${extra}</span><span class="c-loc">${loc}</span></div><div class="c-subj">${l.subject_name||""}</div></div>`;
+  });
+  list.innerHTML=html;
+  if(banner){tmr.style.display="block";tmr.innerText=banner;}else{tmr.style.display="none";}
+}
+loadData();setInterval(render,1000);setInterval(loadData,300000);
+</script></body></html>
