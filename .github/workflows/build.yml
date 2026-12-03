@@ -12,13 +12,13 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
-      - name: Build Android WebView APK
+      - name: Build APK
         run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Расписание РКЭ" "ru.rke.schedule" --web-dir=www
+          echo "{"name":"rke-app","version":"1.0.0"}" > package.json
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "RKE Schedule" "ru.rke.schedule" --web-dir=www
           npx cap add android
-          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; t=open(p).read().replace("<application", "<application android:usesCleartextTraffic=\"true\""); open(p,"w").write(t)'
+          sed -i "s/<application/<application android:usesCleartextTraffic=\\"true\\"/" android/app/src/main/AndroidManifest.xml
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
