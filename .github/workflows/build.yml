@@ -1,24 +1,26 @@
-name: Build APK
+name: Build Native APK
 on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.11"
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.27.4"
-          channel: "stable"
+          node-version: "20"
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
-      - run: pip install "flet[all]==0.28.3" requests
-      - run: flet build apk
+      - name: Build Android WebView APK
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Расписание РКЭ" "ru.rke.schedule" --web-dir=www
+          npx cap add android
+          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; t=open(p).read().replace("<application", "<application android:usesCleartextTraffic=\"true\""); open(p,"w").write(t)'
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: RKE-APK
-          path: build/apk/*.apk
+          path: android/app/build/outputs/apk/debug/*.apk
