@@ -1,3 +1,4 @@
+import asyncio
 import os, datetime, threading, time, requests
 import flet as ft
 
@@ -173,15 +174,15 @@ def main(page: ft.Page):
         w_txt.value = state["weather"]
         page.update()
 
-    def loop():
+    async def loop():
         last_f = 0
         while True:
             if time.time() - last_f >= 300:
                 last_f = time.time()
-                fetch()
+                await asyncio.to_thread(fetch)
             else:
                 draw()
-            time.sleep(1)
+            await asyncio.sleep(1)
 
     page.add(
         ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=[
@@ -202,6 +203,6 @@ def main(page: ft.Page):
         p_bar,
         w_txt
     )
-    threading.Thread(target=loop, daemon=True).start()
+    page.run_task(loop)
 
 ft.run(main)
