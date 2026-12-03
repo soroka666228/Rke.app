@@ -1,0 +1,26 @@
+name: Sync RKE Schedule
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -c '
+          import json, datetime, requests
+          s = chr(47)
+          base = "https:" + s + s + "xn--80a3ae8b.xn--j1al4b.xn--p1ai" + s + "api" + s + "schedules" + s + "public"
+          out = {}
+          for d in range(3):
+              ds = (datetime.datetime.utcnow() + datetime.timedelta(hours=3, days=d)).strftime("%Y-%m-%d")
+              try: out[ds] = requests.get(base + "?date=" + ds, timeout=15).json()
+              except: pass
+          open("schedule_cache.json", "w", encoding="utf-8").write(json.dumps(out, ensure_ascii=False))
+          '
+          git config user.name "bot" && git config user.email "bot@://github.com"
+          git add schedule_cache.json && (git commit -m "sync" || true) && git push
