@@ -1,11 +1,11 @@
 [project]
-name = "rke-schedule"
+name = "rke_schedule"
 version = "1.0.0"
-description = "Расписание РКЭ"
+description = "RKE Schedule"
 requires-python = ">=3.10"
-dependencies = ["flet>=0.25.0", "requests"]
+dependencies = ["flet", "requests"]
 
 [tool.flet]
 org = "ru.rke.schedule"
-product = "Расписание РКЭ"
-company = "ССА-120"
+product = "RKE Schedule"
+company = "SSA120"
