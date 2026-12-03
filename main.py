@@ -47,7 +47,7 @@ def main(page: ft.Page):
     def fetch(e=None):
         dt = get_dt()
         try:
-            state["data"] = requests.get(f"{BASE}?date={dt.strftime(%Y-%m-%d)}", headers={"Accept": "application/json"}, timeout=10).json()
+            state["data"] = requests.get(f"{BASE}?date={dt.strftime("%Y-%m-%d")}", headers={"Accept": "application/json"}, timeout=10).json()
         except Exception:
             state["data"] = None
         try:
@@ -85,13 +85,13 @@ def main(page: ft.Page):
         data = state["data"]
         cards.controls.clear()
         if not data:
-            hdr_txt.value = f"{state[group]} | {day_name}, {dt.strftime(%d.%m)}"
+            hdr_txt.value = f"{state[group]} | {day_name}, {dt.strftime("%d.%m")}"
             status_txt.value = "Нет связи с сервером"
             status_box.bgcolor = "#1E293B"
             page.update()
             return
 
-        hdr_txt.value = f"{state[group]} | {day_name}, {dt.strftime(%d.%m)} ({data.get(week_type, )})"
+        hdr_txt.value = f"{state[group]} | {day_name}, {dt.strftime("%d.%m")} ({data.get(week_type, )})"
         my_s = next((x for x in data.get("schedules", []) if x.get("group_name") == state["group"]), None)
 
         if not my_s:
