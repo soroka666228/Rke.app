@@ -186,7 +186,7 @@ def main(page: ft.Page):
     page.add(
         ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=[
             grp_field,
-            ft.Button("Сохранить", on_click=on_save),
+            ft.ElevatedButton("Сохранить", on_click=on_save),
             ft.IconButton(ft.Icons.REFRESH, on_click=fetch)
         ]),
         ft.Row(spacing=8, controls=[
@@ -204,4 +204,4 @@ def main(page: ft.Page):
     )
     threading.Thread(target=loop, daemon=True).start()
 
-ft.run(main)
+ft.app(target=main)
