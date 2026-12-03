@@ -16,7 +16,7 @@ jobs:
         run: |
           printf '{"name":"rke-app","version":"1.0.0"}' > package.json
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "RKE Schedule" "ru.rke.schedule" --web-dir=www
+          printf '{"appId":"ru.rke.schedule","appName":"RKE Schedule","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
           npx cap add android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
