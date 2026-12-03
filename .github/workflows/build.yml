@@ -18,7 +18,6 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "RKE Schedule" "ru.rke.schedule" --web-dir=www
           npx cap add android
-          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; open(p,"w").write(open(p).read().replace("<application", "<application android:usesCleartextTraffic=\"true\""))'
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
