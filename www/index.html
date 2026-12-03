@@ -72,7 +72,7 @@ function setMode(m){mode=m;["smart","today","tom"].forEach(k=>document.getElemen
 async function pushAlert(t,b){try{const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(LN){await LN.requestPermissions();await LN.schedule({notifications:[{title:t,body:b,id:Date.now()%100000,schedule:{at:new Date(Date.now()+500)}}]});}}catch(e){}}
 async function loadData(){
   render();
-  const dt=getDt(),ds=dt.toISOString().slice(0,10);
+  const dt=getDt(),ds=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
   try{
     const data=await(await fetch(BASE+"?date="+ds)).json();
     cache=data;localStorage.setItem("rke_cache",JSON.stringify(data));
